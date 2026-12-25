@@ -46,6 +46,11 @@
   $('standings').addEventListener('click', pick);
   $('standings').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') pick(ev); });
   $('closeHouse').onclick = () => $('houseDialog').close();
+  // a click on the dimmed area outside the box closes it
+  $('houseDialog').addEventListener('click', ev => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    if (ev.target === ev.currentTarget && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom)) ev.currentTarget.close();
+  });
   const view = byEvent => {
     $('byEventView').hidden = !byEvent; $('latestView').hidden = byEvent;
     $('vEvent').setAttribute('aria-pressed', byEvent); $('vLatest').setAttribute('aria-pressed', !byEvent);
