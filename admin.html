@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scoreboard admin</title><link rel="icon" href="logos/leopard.webp"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css"></head><body>
+<main class="admin">
+<header class="bar"><img src="logos/leopard.webp" alt=""><h1>Result entry</h1><button id="logout" hidden>Log out</button></header>
+<form id="login" hidden>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+  <p class="note" id="loginError"></p>
+  <button class="main">Log in</button>
+</form>
+<section id="panel" hidden>
+  <div class="tabs"><button id="tabEvent" aria-pressed="true">Event result</button><button id="tabExtra" aria-pressed="false">Bonus or penalty</button></div>
+  <form id="eventForm">
+    <div class="card"><input id="ev" list="events" placeholder="Event name, e.g. Boys 100 m" autocomplete="off"><datalist id="events"></datalist><p class="note" id="exists"></p></div>
+    <div id="places"></div>
+    <button type="button" id="addPlace">Add another place (tie or 4th)</button>
+    <p><button class="main">Review result</button></p>
+  </form>
+  <form id="extraForm" hidden>
+    <div class="card"><div class="houses" id="extraHouses"></div>
+    <input id="reason" placeholder="Reason, e.g. March past" autocomplete="off">
+    <select id="sign"><option value="1">Add points</option><option value="-1">Deduct points</option></select>
+    <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="How many points"></div>
+    <button class="main">Review points</button>
+  </form>
+  <div class="head"><h3>Published results</h3><button id="export">Export CSV</button></div>
+  <input id="search" type="search" placeholder="Search event or house">
+  <div id="list"></div>
+</section>
+</main>
+<dialog id="review"><h3 id="reviewTitle"></h3><div id="reviewBody"></div><div class="actions"><button id="back">Go back</button><button id="publish" class="main">Publish</button></div></dialog>
+<dialog id="editor"><form id="editForm"><h3>Edit result</h3>
+  <input id="eEvent" required><select id="eHouse"></select><input id="ePlace" placeholder="Place"><input id="ePoints" type="number" step="1" required>
+  <div class="actions"><button type="button" id="eCancel">Cancel</button><button class="main">Save changes</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="events.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let data = { houses: [], entries: [] }, pending = [], editing = null, timer;
+const house = id => data.houses.find(h => h.id === id);
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 4000);
+}
+const remembered = place => {
+  if (POINTS[place] !== undefined) return POINTS[place];
+  try { return localStorage.getItem('pts-' + place) ?? ''; } catch { return ''; }
+};
+const houseButtons = () => data.houses.map(h => `<button type="button" data-house="${h.id}" aria-pressed="false" style="--c:${esc(h.color)}"><img src="logos/${h.name.toLowerCase()}.webp" alt="">${esc(h.name)}</button>`).join('');
+function addPlace(place) {
+  const d = document.createElement('div'); d.className = 'card place';
+  d.innerHTML = `<div class="head"><select class="pl" style="width:auto">${['1st','2nd','3rd','4th'].map(p => `<option ${p === place ? 'selected' : ''}>${p}</option>`).join('')}</select><label>Points <input class="pts" type="number" step="1" inputmode="numeric" value="${esc(remembered(place))}"></label></div><div class="houses">${houseButtons()}</div>`;
+  d.querySelector('.pl').onchange = e => d.querySelector('.pts').value = remembered(e.target.value);
+  $('places').append(d);
+}
+function resetEvent() { $('ev').value = ''; $('exists').textContent = ''; $('places').innerHTML = ''; ['1st','2nd','3rd'].forEach(addPlace); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-house]');
+  if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', on);
+});
+const picked = el => { const b = el.querySelector('[aria-pressed=true]'); return b ? +b.dataset.house : null; };
+function tab(extra) {
+  $('eventForm').hidden = extra; $('extraForm').hidden = !extra;
+  $('tabEvent').setAttribute('aria-pressed', !extra); $('tabExtra').setAttribute('aria-pressed', extra);
+}
+$('tabEvent').onclick = () => tab(false); $('tabExtra').onclick = () => tab(true);
+$('addPlace').onclick = () => addPlace('4th');
+function render() {
+  const names = [...new Set([...EVENTS, ...data.entries.map(e => e.event)])];
+  $('events').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  const q = $('search').value.toLowerCase(), groups = {};
+  data.entries.filter(e => `${e.event} ${house(e.house_id).name}`.toLowerCase().includes(q))
+    .forEach(e => (groups['#' + e.event] ||= []).push(e));
+  $('list').innerHTML = Object.entries(groups).map(([name, rows]) => `<div class="group"><b>${esc(name.slice(1))}</b>${rows.sort((a, b) => a.place.localeCompare(b.place)).map(e => `<div class="row" style="--c:${esc(house(e.house_id).color)}"><span>${esc(e.place)} ${esc(house(e.house_id).name)}: ${e.points} pts</span><button data-edit="${e.id}">Edit</button><button data-del="${e.id}">Delete</button></div>`).join('')}</div>`).join('') || '<p>No results found.</p>';
+}
+$('search').oninput = render;
+$('export').onclick = async () => {
+  try { data = await load(); } catch { return toast('Could not export. Check the connection.'); }
+  const cell = v => {
+    let t = String(v);
+    if (typeof v === 'string' && /^[=+\-@]/.test(t)) t = "'" + t;
+    return '"' + t.replace(/"/g, '""') + '"';
+  };
+  const rows = [['Event', 'House', 'Place', 'Points', 'Published'], ...[...data.entries].reverse().map(e => [e.event, house(e.house_id).name, e.place, e.points, new Date(e.created_at).toLocaleString()])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'sports-meet-results.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('ev').oninput = () => $('exists').textContent = data.entries.some(e => e.event.toLowerCase() === $('ev').value.trim().toLowerCase()) ? 'This event already has results. Check the list below before adding more.' : '';
+function ask(rows) {
+  const warn = rows.some(r => data.entries.some(e => e.event.toLowerCase() === r.event.toLowerCase() && e.place === r.place));
+  pending = rows;
+  $('reviewTitle').textContent = rows[0].event;
+  $('reviewBody').innerHTML = rows.map(r => `<p><b>${esc(r.place)}</b> ${esc(house(r.house_id).name)} House: ${r.points} points</p>`).join('') + (warn ? '<p class="note">A result for this event and place is already published. Publish only if it is a real tie or an extra award.</p>' : '');
+  $('review').showModal();
+}
+$('eventForm').onsubmit = e => {
+  e.preventDefault();
+  const typed = $('ev').value.trim();
+  const event = [...EVENTS, ...data.entries.map(x => x.event)].find(n => n.toLowerCase() === typed.toLowerCase()) || typed;
+  if (!event) return toast('Enter the event name');
+  const cards = [...document.querySelectorAll('.place')].filter(c => picked(c));
+  if (!cards.length) return toast('Tap a house for at least one place');
+  if (cards.some(c => c.querySelector('.pts').value === '')) return toast('Enter points for each chosen place');
+  ask(cards.map(c => ({ event, house_id: picked(c), place: c.querySelector('.pl').value, points: +c.querySelector('.pts').value })));
+};
+$('extraForm').onsubmit = e => {
+  e.preventDefault();
+  const id = picked($('extraHouses')), event = $('reason').value.trim(), amount = +$('amount').value;
+  if (!id || !event || !(amount > 0)) return toast('Choose a house, a reason and the points');
+  const sign = +$('sign').value;
+  ask([{ event, house_id: id, place: sign > 0 ? 'Bonus' : 'Penalty', points: sign * amount }]);
+};
+$('back').onclick = () => $('review').close();
+$('publish').onclick = async () => {
+  $('publish').disabled = true;
+  const { data: saved, error } = await db.from('entries').insert(pending).select();
+  $('publish').disabled = false; $('review').close();
+  if (error || !saved.length) return toast('Not saved. Check the connection and try again.');
+  if (!$('eventForm').hidden) {
+    pending.forEach(r => { try { localStorage.setItem('pts-' + r.place, r.points); } catch {} });
+    resetEvent();
+  } else { $('extraForm').reset(); $('extraHouses').innerHTML = houseButtons(); }
+  toast('Published'); show();
+};
+$('list').onclick = async ev => {
+  const { edit, del } = ev.target.dataset;
+  const row = data.entries.find(x => x.id == (edit || del));
+  if (!row) return;
+  if (edit) {
+    editing = row.id; $('eEvent').value = row.event; $('eHouse').value = row.house_id; $('ePlace').value = row.place; $('ePoints').value = row.points;
+    $('editor').showModal();
+  } else if (confirm(`Delete ${row.event}, ${row.place} ${house(row.house_id).name}?`)) {
+    const { data: gone, error } = await db.from('entries').delete().eq('id', row.id).select();
+    toast(error || !gone.length ? 'Not deleted. Try again.' : 'Deleted'); show();
+  }
+};
+$('eCancel').onclick = () => $('editor').close();
+$('editForm').onsubmit = async e => {
+  e.preventDefault();
+  const { data: saved, error } = await db.from('entries').update({ event: $('eEvent').value.trim(), house_id: +$('eHouse').value, place: $('ePlace').value.trim(), points: +$('ePoints').value }).eq('id', editing).select();
+  if (error || !saved.length) return toast('Not saved. Try again.');
+  $('editor').close(); toast('Changes saved'); show();
+};
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $('login').hidden = !!session; $('panel').hidden = $('logout').hidden = !session;
+  if (!session) return;
+  try { data = await load(); } catch { return toast('Could not load results. Check the connection.'); }
+  if (!$('places').children.length) {
+    resetEvent(); $('extraHouses').innerHTML = houseButtons();
+    $('eHouse').innerHTML = data.houses.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join('');
+  }
+  render();
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  $('loginError').textContent = error ? error.message : '';
+  if (!error) show();
+};
+$('logout').onclick = async () => { await db.auth.signOut(); show(); };
+show(); setInterval(show, 20000);
+</script></body></html>

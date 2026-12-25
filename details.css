@@ -1,0 +1,20 @@
+[hidden]{display:none!important}
+.house{cursor:pointer}
+th{padding:8px;text-align:left;font-size:1.2em}
+.num{text-align:right;font-weight:800}
+.views{display:flex;gap:8px;margin-bottom:10px}
+.views button{width:auto;padding:8px 18px;background:transparent;color:#fff}
+.views button[aria-pressed=true]{background:#fff;color:#0b1a3a}
+#byEventView{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.event{background:#ffffff10;border-radius:10px;padding:12px}
+.event h4{margin:0 0 4px}
+.event img{width:28px;height:28px;object-fit:contain;vertical-align:middle}
+dialog{width:min(92vw,500px);max-height:85vh;border:0;border-radius:14px;padding:18px;background:#0f2147;color:#fff}
+dialog::backdrop{background:#000b}
+.dhead{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:5px solid var(--c)}
+.dhead img{width:64px;height:64px;object-fit:contain}
+.dhead h3{flex:1}
+.dhead b{font-size:2.6em}
+.medals{font-size:1.4em;margin:12px 0}
+#medalTable th:nth-child(n+2):nth-child(-n+4),#medalTable td:nth-child(n+2):nth-child(-n+4){text-align:center;width:18%;font-variant-numeric:tabular-nums}
+#medalTable th:last-child{text-align:right}

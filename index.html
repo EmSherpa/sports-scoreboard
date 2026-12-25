@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sports Meet 2026 scoreboard</title><link rel="icon" href="logos/leopard.webp"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="details.css"></head><body>
+<header><img class="mascot" src="logos/leopard.webp" alt="IWS Leopard mascot"><div class="title"><h1>Sports Meet '26: Live Standings</h1><p>Imperial World School</p></div><small id="status">Loading…</small></header>
+<div class="board">
+<div id="standings"></div>
+<section><h3>Medal table</h3><div class="wrap"><table id="medalTable"></table></div></section>
+<section>
+<div class="views"><button id="vLatest" aria-pressed="true">Latest</button><button id="vEvent" aria-pressed="false">By event</button></div>
+<div id="byEventView" hidden></div>
+<div id="latestView">
+<h3 id="heading">Latest results</h3>
+<div class="filters"><select id="byHouse"><option value="">All houses</option></select><select id="byEvent"><option value="">All events</option></select><button id="all">See all results</button></div>
+<div class="wrap"><table id="latest"></table></div>
+</div>
+</section>
+</div>
+<dialog id="houseDialog"><div id="houseBody"></div><button id="closeHouse">Close</button></dialog>
+<script src="fx.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="details.js"></script>
+<script>
+let showAll = false, leader = '';
+const logo = h => `logos/${h.name.toLowerCase()}.webp`;
+function options(el, pairs) {
+  const chosen = el.value, html = el.options[0].outerHTML + pairs.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if (el.dataset.html !== html) { el.dataset.html = el.innerHTML = html; el.value = chosen; }
+}
+all.onclick = () => { showAll = !showAll; all.textContent = showAll ? 'Show latest only' : 'See all results'; refresh(); };
+byHouse.onchange = byEvent.onchange = () => refresh();
+async function refresh() {
+  try {
+    const { houses, entries } = await load();
+    const rows = houses.map(h => ({ ...h, total: entries.filter(e => e.house_id === h.id).reduce((s, e) => s + e.points, 0) }))
+      .sort((a, b) => b.total - a.total);
+    const top = rows[0].total, max = Math.max(1, ...rows.map(r => r.total));
+    standings.innerHTML = rows.map(h => {
+      const rank = rows.findIndex(r => r.total === h.total) + 1;
+      const tied = rows.filter(r => r.total === h.total).length > 1;
+      const note = top <= 0 ? 'Waiting for points' : h.total === top ? (tied ? 'Joint lead' : 'In the lead') : `${top - h.total} behind`;
+      return `<article class="house${h.total === top && top > 0 ? ' first' : ''}" style="--c:${esc(h.color)};--w:${Math.max(0, h.total) / max * 100}%">
+        <span class="rank">${rank}</span><img src="${logo(h)}" alt="">
+        <div class="who"><h2>${esc(h.name)}</h2><p>${note}</p></div><b>${h.total}</b><i></i></article>`;
+    }).join('');
+    const order = rows.map(h => h.id).join();
+    if (leader && order !== leader) standings.classList.add('changed'); else standings.classList.remove('changed');
+    leader = order;
+    options(byHouse, houses.map(h => [h.id, h.name]));
+    options(byEvent, [...new Set(entries.map(e => e.event))].sort().map(x => [x, x]));
+    const found = entries.filter(e => (!byHouse.value || e.house_id == byHouse.value) && (!byEvent.value || e.event === byEvent.value));
+    heading.textContent = showAll ? 'All results' : 'Latest results';
+    latest.innerHTML = found.slice(0, showAll ? found.length : 8).map(e => {
+      const h = houses.find(x => x.id === e.house_id);
+      return `<tr style="--c:${esc(h.color)}"><td class="crest"><img src="${logo(h)}" alt="${esc(h.name)}"></td><td>${esc(e.event)}<br><small>${esc(h.name)} ${esc(e.place)}</small></td><td class="pts">${e.points > 0 ? '+' : ''}${e.points}</td></tr>`;
+    }).join('') || '<tr><td>No results yet.</td></tr>';
+    document.getElementById('status').textContent = 'Last updated ' + new Date().toLocaleTimeString();
+    document.dispatchEvent(new CustomEvent('data', { detail: { houses, entries } }));
+  } catch {
+    const s = document.getElementById('status');
+    if (!s.textContent.includes('offline')) s.textContent += ' (offline, retrying)';
+  }
+}
+refresh(); setInterval(refresh, 20000);
+</script><script src="live.js"></script></body></html>
