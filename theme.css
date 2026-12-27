@@ -5,7 +5,10 @@ th{background:#2f94ab;color:#06121f}
 .views button[aria-pressed=true]{background:#2f94ab;border-color:#2f94ab;color:#06121f}
 .filters button,#closeHouse{background:#2f94ab;border-color:#2f94ab;color:#06121f}
 dialog{border-top:8px solid #2f94ab}
-.feed p{margin:0;padding:10px 12px;background:#ffffff10;border-bottom:1px solid #ffffff26;overflow-wrap:anywhere}
-.feed p:first-child{border-left:5px solid #2f94ab;font-size:1.2em}
-.feed b{color:#6fd0e6;margin-right:8px}
-.feed small{float:right}
+.feed p{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;background:#ffffff14;border-left:5px solid #2f94ab;border-radius:8px;white-space:nowrap}
+.feed b{color:#6fd0e6}
+.feed span{flex:1;min-width:0;overflow:hidden}
+.feed em{display:inline-block;font-style:normal}
+.feed em.scroll{padding-left:100%;animation:ticker 14s linear infinite}
+@keyframes ticker{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.feed p{white-space:normal}.feed em.scroll{padding:0;animation:none;display:inline}}
