@@ -12,3 +12,6 @@ dialog{border-top:8px solid #2f94ab}
 .feed em.scroll{padding-left:100%;animation:ticker 14s linear infinite}
 @keyframes ticker{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.feed p{white-space:normal}.feed em.scroll{padding:0;animation:none;display:inline}}
+.foot{text-align:center;margin:36px 0 8px}
+.foot a{display:inline-block;padding:12px 22px;border:2px solid #2f94ab;border-radius:8px;color:#fff;text-decoration:none;font-weight:700}
+.foot a:hover{background:#2f94ab;color:#06121f}
