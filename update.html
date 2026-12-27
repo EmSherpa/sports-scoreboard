@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Post a live update</title><link rel="icon" href="logos/leopard.webp"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="theme.css"></head><body>
+<main class="admin">
+<header class="bar"><img src="logos/leopard.webp" alt=""><h1>Live update</h1><button id="logout" hidden>Log out</button></header>
+<form id="login" hidden>
+  <button type="button" id="google" class="main">Sign in with Google</button>
+  <p>Admins can also use a password:</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="main">Log in</button>
+</form>
+<section id="panel" hidden>
+  <form id="post">
+    <select id="game" required></select>
+    <textarea id="message" rows="3" maxlength="200" required placeholder="e.g. Half time: Ruby 14, Lapis 10" style="width:100%;font:inherit;padding:11px;border-radius:8px"></textarea>
+    <small id="count">0 / 200</small>
+    <button class="main">Post</button>
+  </form>
+  <div id="list"></div>
+</section>
+<p class="note" id="note" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const say = t => $('note').textContent = t;
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $('login').hidden = !!session; $('panel').hidden = $('logout').hidden = !session;
+  if (!session) return;
+  const uid = session.user.id;
+  const [g, mine, adm, u] = await Promise.all([
+    db.from('games').select('*').order('name'),
+    db.from('teacher_list').select('game_id').eq('email', session.user.email.toLowerCase()),
+    db.from('admins').select('user_id'),
+    db.from('updates').select('*').order('created_at', { ascending: false }).limit(30)
+  ]);
+  if (g.error || mine.error || u.error) return say('Could not load. Check the connection.');
+  const admin = !!adm.data?.length;
+  const games = g.data.filter(x => admin || mine.data.some(m => m.game_id === x.id));
+  const chosen = $('game').value;
+  $('game').innerHTML = games.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  if (games.some(x => x.id == chosen)) $('game').value = chosen;
+  $('post').hidden = !games.length;
+  if (!games.length) say(`No game is assigned to ${session.user.email}. Ask an admin.`);
+  $('list').innerHTML = u.data.filter(x => admin || x.author === uid).map(x => `<div class="row" style="--c:#2f94ab"><span><small>${esc(g.data.find(y => y.id === x.game_id)?.name)} · ${new Date(x.created_at).toLocaleTimeString()}</small><br>${esc(x.message)}</span><button data-del="${x.id}">Delete</button></div>`).join('');
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  say(error ? error.message : ''); if (!error) show();
+};
+$('google').onclick = async () => {
+  const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { hd: 'iwschool.edu.np', prompt: 'select_account' } } });
+  if (error) say(error.message);
+};
+$('message').oninput = () => $('count').textContent = `${$('message').value.length} / 200`;
+$('post').onsubmit = async e => {
+  e.preventDefault();
+  const button = e.submitter; button.disabled = true;
+  const { error } = await db.from('updates').insert({ game_id: +$('game').value, message: $('message').value.trim() });
+  button.disabled = false;
+  if (error) return say('Not posted. Your text is still here, try again.');
+  $('message').value = ''; $('count').textContent = '0 / 200'; say('Posted'); show();
+};
+$('list').onclick = async e => {
+  const id = e.target.dataset.del;
+  if (!id || !confirm('Delete this update?')) return;
+  const { data, error } = await db.from('updates').delete().eq('id', id).select();
+  say(error || !data.length ? 'Not deleted. Try again.' : 'Deleted'); show();
+};
+$('logout').onclick = async () => { await db.auth.signOut(); say(''); show(); };
+show();
+</script></body></html>

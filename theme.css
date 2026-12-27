@@ -1,0 +1,11 @@
+/* Navy and teal theme. Teal is the only accent; red stays on the live dot. */
+header{border-bottom-color:#2f94ab}
+h3{border-left:8px solid #2f94ab;padding-left:12px}
+th{background:#2f94ab;color:#06121f}
+.views button[aria-pressed=true]{background:#2f94ab;border-color:#2f94ab;color:#06121f}
+.filters button,#closeHouse{background:#2f94ab;border-color:#2f94ab;color:#06121f}
+dialog{border-top:8px solid #2f94ab}
+.feed p{margin:0;padding:10px 12px;background:#ffffff10;border-bottom:1px solid #ffffff26;overflow-wrap:anywhere}
+.feed p:first-child{border-left:5px solid #2f94ab;font-size:1.2em}
+.feed b{color:#6fd0e6;margin-right:8px}
+.feed small{float:right}
