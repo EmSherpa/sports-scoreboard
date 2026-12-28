@@ -5,7 +5,7 @@ create table entries (
   id bigint generated always as identity primary key,
   event text not null,
   house_id int not null references houses,
-  placing text not null default '',
+  place text not null default '',
   points int not null,
   created_at timestamptz not null default now()
 );

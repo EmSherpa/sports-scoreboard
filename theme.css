@@ -10,6 +10,20 @@ dialog{border-top:8px solid #2f94ab}
 .feed span{flex:1;min-width:0;overflow:hidden}
 .feed em{display:inline-block;font-style:normal}
 .feed em.scroll{padding-left:100%;animation:ticker 14s linear infinite}
+
+/* Matches schedule (schedule.js) */
+#matches h4 { margin: 16px 0 8px; color: #6fd0e6; font-size: 1.05em; letter-spacing: .03em; }
+.match { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 8px; background: #ffffff12; border-left: 5px solid #2f94ab; border-radius: 8px; }
+.match time { min-width: 5.6em; font-weight: 700; font-variant-numeric: tabular-nums; color: #6fd0e6; line-height: 1.2; }
+.match time small { display: block; font-weight: 400; font-size: .8em; opacity: .75; }
+.match span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.match span b { font-size: 1.2em; line-height: 1.15; }
+.match em { font-style: normal; padding: 3px 10px; border-radius: 99px; font-size: .75em; font-weight: 800; text-transform: uppercase; background: #ffd257; color: #0b1a3a; }
+.match.now { border-left-color: #ff3048; background: linear-gradient(100deg, #ff304826, #ffffff12); }
+.match.now em { background: #ff3048; color: #fff; }
+.match.over { opacity: .5; }
+.match.over em { background: #ffffff22; color: #fff; }
+
 @keyframes ticker{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.feed p{white-space:normal}.feed em.scroll{padding:0;animation:none;display:inline}}
 .foot{text-align:center;margin:36px 0 8px}
@@ -23,3 +37,31 @@ dialog{border-top:8px solid #2f94ab}
 .tally small{font-size:.65em;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .gold{--m:#ffd257}.silver{--m:#d5deea}.bronze{--m:#e39a62}
 @media(min-width:900px){.house{padding-bottom:6px}.tally{align-self:stretch;margin:6px -12px 0}.house.first{padding-top:48px;padding-bottom:6px}}
+/* Two-column split: Results (left) & Matches (right) */
+@media(min-width:900px){
+  .split{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+}
+
+/* Matches schedule */
+#matches h4{margin:16px 0 8px;color:#6fd0e6;font-size:1.05em;letter-spacing:.03em}
+.match{display:flex;align-items:center;gap:14px;padding:10px 14px;margin-bottom:8px;background:#ffffff12;border-left:5px solid #2f94ab;border-radius:8px}
+.match time{min-width:5.6em;font-weight:700;font-variant-numeric:tabular-nums;color:#6fd0e6;line-height:1.2}
+.match time small{display:block;font-weight:400;font-size:.8em;opacity:.75}
+.match span{flex:1;display:flex;flex-direction:column;gap:2px}
+.match span b{font-size:1.2em;line-height:1.15}
+.match em{font-style:normal;padding:3px 10px;border-radius:99px;font-size:.75em;font-weight:800;text-transform:uppercase;background:#ffd257;color:#0b1a3a}
+.match.now{border-left-color:#ff3048;background:linear-gradient(100deg,#ff304826,#ffffff12)}
+.match.now em{background:#ff3048;color:#fff}
+.match.over{opacity:.5}
+.match.over em{background:#ffffff22;color:#fff}
+
+/* Collapsible upcoming day groups */
+.day-group{margin-top:10px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff1a;overflow:hidden}
+.day-group summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;color:#6fd0e6;user-select:none}
+.day-group summary::-webkit-details-marker{display:none}
+.day-group summary::before{content:"▸";font-size:1.1em;transition:transform .2s;color:#2f94ab}
+.day-group[open] summary::before{transform:rotate(90deg)}
+.day-group summary span{flex:1}
+.day-group summary small{font-weight:400;color:#fff;opacity:.7;margin-left:6px}
+.day-group summary .count{font-size:.8em;background:#ffffff14;padding:2px 9px;border-radius:99px}
+.day-group .day-body{padding:0 10px 6px}

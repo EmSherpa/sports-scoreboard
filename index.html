@@ -2,7 +2,8 @@
 <header><img class="mascot" src="logos/leopard.webp" alt="IWS Leopard mascot"><div class="title"><h1>Annual Sports Meet '26 - Live Standings</h1><p>Imperial World School</p></div><small id="status">Loading…</small></header>
 <div class="board">
 <div id="standings"></div>
-<section>
+<div class="split">
+<section id="resultsSection">
 <div class="views"><button id="vLatest" aria-pressed="true">Latest</button><button id="vEvent" aria-pressed="false">By event</button></div>
 <div id="byEventView" hidden></div>
 <div id="latestView">
@@ -11,6 +12,7 @@
 <div class="wrap"><table id="latest"></table></div>
 </div>
 </section>
+</div>
 </div>
 <footer class="foot"><a href="update.html">Teachers: post an update</a></footer>
 <dialog id="houseDialog"><button id="closeHouse" aria-label="Close">×</button><div id="houseBody"></div></dialog>
@@ -57,5 +59,11 @@ async function refresh() {
     if (!s.textContent.includes('offline')) s.textContent += ' (offline, retrying)';
   }
 }
-refresh(); setInterval(refresh, 20000);
-</script><script src="live.js"></script><script src="feed.js"></script></body></html>
+refresh();
+setInterval(refresh, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+<script src="live.js"></script>
+<script src="feed.js"></script>
+<script src="schedule.js"></script>
+</body></html>
