@@ -15,3 +15,11 @@ dialog{border-top:8px solid #2f94ab}
 .foot{text-align:center;margin:36px 0 8px}
 .foot a{display:inline-block;padding:12px 22px;border:2px solid #2f94ab;border-radius:8px;color:#fff;text-decoration:none;font-weight:700}
 .foot a:hover{background:#2f94ab;color:#06121f}
+.house{padding-bottom:6px}
+.tally{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin:4px -18px 0;background:#0005}
+.tally span{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-top:3px solid var(--m)}
+.tally span+span{border-left:1px solid #ffffff26}
+.tally strong{font:700 1.9em/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;color:var(--m)}
+.tally small{font-size:.65em;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.gold{--m:#ffd257}.silver{--m:#d5deea}.bronze{--m:#e39a62}
+@media(min-width:900px){.house{padding-bottom:6px}.tally{align-self:stretch;margin:6px -12px 0}.house.first{padding-top:48px;padding-bottom:6px}}

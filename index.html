@@ -2,7 +2,6 @@
 <header><img class="mascot" src="logos/leopard.webp" alt="IWS Leopard mascot"><div class="title"><h1>Annual Sports Meet '26 - Live Standings</h1><p>Imperial World School</p></div><small id="status">Loading…</small></header>
 <div class="board">
 <div id="standings"></div>
-<section><h3>Medal table</h3><div class="wrap"><table id="medalTable"></table></div></section>
 <section>
 <div class="views"><button id="vLatest" aria-pressed="true">Latest</button><button id="vEvent" aria-pressed="false">By event</button></div>
 <div id="byEventView" hidden></div>
@@ -34,11 +33,11 @@ async function refresh() {
     const top = rows[0].total, max = Math.max(1, ...rows.map(r => r.total));
     standings.innerHTML = rows.map(h => {
       const rank = rows.findIndex(r => r.total === h.total) + 1;
-      const tied = rows.filter(r => r.total === h.total).length > 1;
-      const note = top <= 0 ? 'Waiting for points' : h.total === top ? (tied ? 'Joint lead' : 'In the lead') : `${top - h.total} behind`;
+      const medals = [['1st','Gold'],['2nd','Silver'],['3rd','Bronze']].map(([place, label]) =>
+        `<span class="${label.toLowerCase()}"><strong>${entries.filter(e => e.house_id === h.id && e.place === place).length}</strong><small>${label}</small></span>`).join('');
       return `<article class="house${h.total === top && top > 0 ? ' first' : ''}" style="--c:${esc(h.color)};--w:${Math.max(0, h.total) / max * 100}%">
         <span class="rank">${rank}</span><img src="${logo(h)}" alt="">
-        <div class="who"><h2>${esc(h.name)}</h2><p>${note}</p></div><b>${h.total}</b><i></i></article>`;
+        <div class="who"><h2>${esc(h.name)}</h2></div><b>${h.total}</b><div class="tally">${medals}</div><i></i></article>`;
     }).join('');
     const order = rows.map(h => h.id).join();
     if (leader && order !== leader) standings.classList.add('changed'); else standings.classList.remove('changed');

@@ -1,4 +1,4 @@
-// Medal table, house breakdown and results grouped by event.
+// House breakdown and results grouped by event.
 (() => {
   const $ = id => document.getElementById(id);
   let houses = [], entries = [], open = null;
@@ -27,9 +27,6 @@
       card.tabIndex = 0; card.setAttribute('role', 'button');
       card.dataset.id = houses.find(h => h.name === card.querySelector('h2').textContent).id;
     });
-    $('medalTable').innerHTML = `<tr><th>House</th><th title="1st places">🥇</th><th title="2nd places">🥈</th><th title="3rd places">🥉</th><th class="num">Points</th></tr>` +
-      houses.map(h => ({ h, ...stats(h) })).sort((a, b) => b.total - a.total)
-        .map(r => `<tr><td style="border-left:5px solid ${esc(r.h.color)}">${esc(r.h.name)}</td>${r.medals.map(n => `<td>${n}</td>`).join('')}<td class="num">${r.total}</td></tr>`).join('');
     const groups = new Map();
     entries.forEach(e => (groups.get(e.event) || groups.set(e.event, []).get(e.event)).push(e));
     $('byEventView').innerHTML = [...groups].map(([name, rows]) => `<div class="event"><h4>${esc(name)}</h4><table>${rows.sort((a, b) => a.place.localeCompare(b.place)).map(e => {
