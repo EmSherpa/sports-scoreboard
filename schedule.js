@@ -2,7 +2,7 @@
 (() => {
   const box = document.createElement('section');
   box.hidden = true;
-  box.innerHTML = '<h3>Matches</h3><div class="views"><button id="mToday">Today</button><button id="mNext">Upcoming</button></div><div id="matches"></div>';
+  box.innerHTML = '<div class="views"><button id="mToday">Today</button><button id="mNext">Upcoming</button></div><h3>Matches</h3><div id="matches"></div>';
   (document.getElementById('resultsSection') || document.querySelector('.feed') || document.getElementById('standings')).after(box);
 
   let days = [], rows = [], view = null;

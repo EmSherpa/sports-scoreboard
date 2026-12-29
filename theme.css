@@ -11,19 +11,6 @@ dialog{border-top:8px solid #2f94ab}
 .feed em{display:inline-block;font-style:normal}
 .feed em.scroll{padding-left:100%;animation:ticker 14s linear infinite}
 
-/* Matches schedule (schedule.js) */
-#matches h4 { margin: 16px 0 8px; color: #6fd0e6; font-size: 1.05em; letter-spacing: .03em; }
-.match { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 8px; background: #ffffff12; border-left: 5px solid #2f94ab; border-radius: 8px; }
-.match time { min-width: 5.6em; font-weight: 700; font-variant-numeric: tabular-nums; color: #6fd0e6; line-height: 1.2; }
-.match time small { display: block; font-weight: 400; font-size: .8em; opacity: .75; }
-.match span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.match span b { font-size: 1.2em; line-height: 1.15; }
-.match em { font-style: normal; padding: 3px 10px; border-radius: 99px; font-size: .75em; font-weight: 800; text-transform: uppercase; background: #ffd257; color: #0b1a3a; }
-.match.now { border-left-color: #ff3048; background: linear-gradient(100deg, #ff304826, #ffffff12); }
-.match.now em { background: #ff3048; color: #fff; }
-.match.over { opacity: .5; }
-.match.over em { background: #ffffff22; color: #fff; }
-
 @keyframes ticker{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.feed p{white-space:normal}.feed em.scroll{padding:0;animation:none;display:inline}}
 .foot{text-align:center;margin:36px 0 8px}
