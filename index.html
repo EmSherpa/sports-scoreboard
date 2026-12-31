@@ -4,8 +4,9 @@
 <div id="standings"></div>
 <div class="split">
 <section id="resultsSection">
-<div class="views"><button id="vLatest" aria-pressed="true">Latest</button><button id="vEvent" aria-pressed="false">By event</button></div>
+<div class="views"><button id="vLatest" aria-pressed="true">Latest</button><button id="vEvent" aria-pressed="false">By event</button><button id="vDay" aria-pressed="false">By day</button></div>
 <div id="byEventView" hidden></div>
+<div id="byDayView" hidden></div>
 <div id="latestView">
 <h3 id="heading">Latest results</h3>
 <div class="filters"><select id="byHouse"><option value="">All houses</option></select><select id="byEvent"><option value="">All events</option></select><button id="all">See all results</button></div>
@@ -66,4 +67,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 <script src="live.js"></script>
 <script src="feed.js"></script>
 <script src="schedule.js"></script>
+<script src="byday.js"></script>
 </body></html>

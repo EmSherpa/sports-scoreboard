@@ -51,4 +51,11 @@ dialog{border-top:8px solid #2f94ab}
 .day-group summary span{flex:1}
 .day-group summary small{font-weight:400;color:#fff;opacity:.7;margin-left:6px}
 .day-group summary .count{font-size:.8em;background:#ffffff14;padding:2px 9px;border-radius:99px}
-.day-group .day-body{padding:0 10px 6px}
+.day-group .day-body{padding:0 10px 6px}/* By day view (byday.js) */
+.daytotals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.daytotals span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:#ffffff12;border-top:4px solid var(--c);border-radius:8px;font-size:.85em}
+.daytotals b{font-size:1.9em}
+.dcard{display:flex;flex-direction:column;padding:10px 12px;margin-bottom:8px;background:#ffffff0f;border-radius:8px}
+.dcard .dcard{padding:6px 0 0;margin:0;background:none}
+.dcard ul{list-style:none;margin:4px 0 0;padding:0}
+.dcard li{display:flex;justify-content:space-between;padding:2px 8px;border-left:4px solid var(--c)}

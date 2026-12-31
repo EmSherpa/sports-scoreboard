@@ -48,9 +48,8 @@
     const r = ev.currentTarget.getBoundingClientRect();
     if (ev.target === ev.currentTarget && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom)) ev.currentTarget.close();
   });
-  const view = byEvent => {
-    $('byEventView').hidden = !byEvent; $('latestView').hidden = byEvent;
-    $('vEvent').setAttribute('aria-pressed', byEvent); $('vLatest').setAttribute('aria-pressed', !byEvent);
-  };
-  $('vLatest').onclick = () => view(false); $('vEvent').onclick = () => view(true);
+  const views = { vLatest: 'latestView', vEvent: 'byEventView', vDay: 'byDayView' };
+  Object.keys(views).forEach(button => $(button).onclick = () => Object.entries(views).forEach(([b, panel]) => {
+    $(b).setAttribute('aria-pressed', b === button); $(panel).hidden = b !== button;
+  }));
 })();
