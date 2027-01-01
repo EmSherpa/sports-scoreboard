@@ -4,10 +4,18 @@
   let houses = [], entries = [], days = [], rows = [], chosen = null;
   const nepal = date => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(date);
   const clean = text => text.replace(/\s*–\s*Final$/i, '').trim().toLowerCase();
-  // "Futsal (IV–V)" matches the scheduled "Futsal" for grades IV–V
+  // Reads "Chess - Grade (6, 7) (Boys)" and matches it to the schedule
+  const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+  const norm = text => text.toLowerCase().replace(/\b(sr|boys|girls|mixed)\b|&|\s/g, '');
   const fits = (name, row) => {
-    const m = name.match(/^(.*?)\s*\((.*)\)$/);
-    return !!m && m[2] === row.grade && clean(row.event).split(/\s*\/\s*|\s+and\s+/).includes(clean(m[1]));
+    const m = name.match(/^(.*?)\s*[-–]\s*Grade\s*\(([^)]*)\)\s*(?:\(([^)]*)\))?\s*$/i);
+    if (!m) return false;
+    const [, game, grades, gender = ''] = m;
+    const [from, to = from] = row.grade.split(/[–-]/).map(g => roman[g.trim()]);
+    const inRange = (grades.match(/\d+/g) || []).every(n => +n >= from && +n <= to);
+    const wanted = row.event.match(/boys|girls/gi)?.map(x => x.toLowerCase()) || [];
+    const genderOk = !gender || !wanted.length || wanted.some(w => gender.toLowerCase().includes(w));
+    return inRange && genderOk && clean(row.event).split(/\s*\/\s*|\s+and\s+/).map(norm).includes(norm(game));
   };
   const house = id => houses.find(h => h.id === id);
   const order = ['1st', '2nd', '3rd', '4th', 'Bonus', 'Penalty'];

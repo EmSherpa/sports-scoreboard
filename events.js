@@ -1,3 +1,3 @@
 // Fill in when you have them. While EVENTS is empty, the admin types the event name.
-const EVENTS = []; // e.g. ['Boys 100 m', 'Girls Volleyball', 'March past']
+const EVENTS = ['Basketball - Grade (4, 5) (Boys)', 'Futsal - Grade (6, 7) (Boys)', 'Chess - Grade (6, 7) (Girls)', 'Chess - Grade (8-10) (Boys)', 'Chess - Grade (8-10) (Girls)', 'Volleyball - Grade (8-10) (Boys)', 'Volleyball - Grade (8-10) (Girls)', 'Zig Zag Ball Dribble - Grade (1)', 'Futsal - Grade (2)', 'Pickleball - Grade (3) (Boys)', 'Futsal - Grade (3)', '3x3 Basketball - Grade (3) (Mixed)', 'Basketball - Grade (8-10) (Girls)', 'Futsal - Grade (8-10) (Boys)', 'March past'];
 const POINTS = {}; // e.g. { '1st': 0, '2nd': 0, '3rd': 0 } with your official points
